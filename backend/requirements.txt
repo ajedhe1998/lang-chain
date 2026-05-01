@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+pypdf
+langchain
+langchain-core
+langchain-google-genai
+langchain-huggingface
+langchain-chroma
+langchain-text-splitters
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.4.1+cpu
+sentence-transformers
+chromadb
+pydantic
