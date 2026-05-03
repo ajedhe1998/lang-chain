@@ -1,5 +1,6 @@
 import os
 import tempfile
+from pathlib import Path
 from typing import Optional
 
 from dotenv import load_dotenv
@@ -11,7 +12,8 @@ from services.resume_analyzer import ResumeAnalyzer
 from services.vector_store import build_resume_retriever
 
 
-load_dotenv()
+BACKEND_DIR = Path(__file__).resolve().parent
+load_dotenv(BACKEND_DIR / ".env")
 
 app = FastAPI(title="Resume Analyzer API", version="0.1.0")
 
@@ -34,10 +36,10 @@ async def analyze_resume(
     resume: UploadFile = File(...),
     target_role: Optional[str] = Form(default="General role"),
 ):
-    if not os.getenv("GEMINI_API_KEY"):
+    if not os.getenv("GROQ_API_KEY"):
         raise HTTPException(
             status_code=500,
-            detail="GEMINI_API_KEY is missing. Add it to backend/.env before starting the API.",
+            detail="GROQ_API_KEY is missing. Add it to backend/.env before starting the API.",
         )
 
     if not resume.filename or not resume.filename.lower().endswith(".pdf"):

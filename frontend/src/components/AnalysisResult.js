@@ -38,6 +38,8 @@ function AnalysisResult({ result }) {
         <h2>Final Recommendation</h2>
         <p>{result.final_recommendation}</p>
       </section>
+
+      <ListSection title="Agent Workflow" items={result.agent_steps} />
     </div>
   );
 }

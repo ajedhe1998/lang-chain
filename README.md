@@ -1,6 +1,6 @@
-# Resume Analyzer MVP
+# Agentic Resume Analyzer MVP
 
-A small resume analyzer built with FastAPI, React, LangChain, Google Gemini, local Sentence Transformers embeddings, and ChromaDB.
+A small agentic resume analyzer built with FastAPI, React, LangChain, Groq, local Sentence Transformers embeddings, and ChromaDB.
 
 The app lets a user upload a resume PDF, optionally enter a target role, and returns:
 
@@ -11,6 +11,7 @@ The app lets a user upload a resume PDF, optionally enter a target role, and ret
 - Role-fit score
 - Suggested improved bullet points
 - Final recommendation
+- Agent workflow trace
 
 ## Project Structure
 
@@ -49,10 +50,16 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Edit `backend/.env` and add your Google AI Studio key:
+Edit `backend/.env` and add your Groq API key. The API key is the only required `.env` setting.
 
 ```bash
-GEMINI_API_KEY=your_google_ai_studio_api_key_here
+GROQ_API_KEY=your_groq_api_key_here
+```
+
+If you want to override the default model, set `GROQ_MODEL`:
+
+```bash
+GROQ_MODEL=llama-3.1-8b-instant
 ```
 
 Run the API:
@@ -91,10 +98,21 @@ http://localhost:3000
 4. LangChain splits the text into chunks.
 5. `sentence-transformers/all-MiniLM-L6-v2` creates local embeddings.
 6. ChromaDB stores vectors in a temporary local collection for the request.
-7. Relevant chunks are retrieved for resume analysis.
-8. LangChain sends the context to Gemini `gemini-2.5-flash`.
-9. The backend validates and returns structured JSON.
-10. React displays the result in clean sections.
+7. A planner agent chooses the resume review specialists to run.
+8. LangChain `@tool`s provide retrieval, specialist review, synthesis, and validation/repair actions.
+9. Specialist agents retrieve focused context and produce reports for summary, skill gaps, ATS, bullet rewrites, and role fit.
+10. A final reviewer agent synthesizes the specialist reports into structured JSON.
+11. The backend validates the schema and runs a JSON repair agent when needed.
+12. React displays the result and the agent workflow trace in clean sections.
+
+## Agent Tools
+
+The agentic backend registers these LangChain tools in `backend/services/resume_analyzer.py`:
+
+- `retrieve_resume_context`: retrieves focused resume chunks from ChromaDB.
+- `run_specialist_review`: runs one specialist resume review agent.
+- `synthesize_resume_analysis`: combines specialist reports into the final response.
+- `validate_resume_response`: validates the final JSON and repairs it when needed.
 
 The first backend analysis may take longer because the local embedding model needs to download once.
 
@@ -127,13 +145,14 @@ Returns:
   "ats_suggestions": [],
   "role_fit_score": "",
   "improved_bullets": [],
-  "final_recommendation": ""
+  "final_recommendation": "",
+  "agent_steps": []
 }
 ```
 
 ## Notes
 
-- API keys are read from `GEMINI_API_KEY`; no keys are hardcoded.
+- API keys are read from `GROQ_API_KEY`; no keys are hardcoded.
 - CORS is enabled for `http://localhost:3000`.
 - ChromaDB storage is temporary per upload and cleaned after analysis.
-- The app handles missing API key, invalid PDFs, empty extracted text, and Gemini failures.
+- The app handles missing API key, invalid PDFs, empty extracted text, and Groq failures.

@@ -5,7 +5,7 @@ python-dotenv
 pypdf
 langchain
 langchain-core
-langchain-google-genai
+langchain-groq
 langchain-huggingface
 langchain-chroma
 langchain-text-splitters

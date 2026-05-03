@@ -31,8 +31,8 @@ function App() {
   return (
     <main className="app-shell">
       <section className="intro">
-        <p className="eyebrow">LangChain + Gemini Resume Analyzer</p>
-        <h1>Analyze a resume for role fit and ATS improvements</h1>
+        <p className="eyebrow">Agentic LangChain + Groq Resume Analyzer</p>
+        <h1>Run a multi-agent resume review for role fit and ATS improvements</h1>
       </section>
 
       <ResumeUpload onAnalyze={handleAnalyze} loading={loading} />

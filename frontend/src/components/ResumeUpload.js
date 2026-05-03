@@ -19,6 +19,11 @@ function ResumeUpload({ onAnalyze, loading }) {
       return;
     }
 
+    if (typeof onAnalyze !== "function") {
+      setLocalError("Resume analyzer is not ready. Please refresh the page.");
+      return;
+    }
+
     onAnalyze({ file, targetRole });
   };
 
